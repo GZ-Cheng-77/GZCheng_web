@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="container hero__grid">
+    <div class="hero__text" data-parallax="-0.04">
+      <span class="hero__badge"><span class="dot"></span>中国科学院大学硕士生·互联网产品经理</span>
+      <h1 class="hero__title">你好，这里是 <span class="gradient-text" id="heroTyped" data-text="Guanzhao Cheng 的个人空间"></span><span class="tw-cursor" aria-hidden="true"></span></h1>
+
+      <div class="hero__cta">
+        <a href="{{ url_for('projects.index') }}" class="btn btn--primary magnetic">查看作品 <span class="arrow">→</span></a>
+        <a href="{{ url_for('contact.index') }}" class="btn btn--ghost magnetic">联系我</a>
+      </div>
+
+      {% if stats %}
+      <div class="stats">
+        {% for s in stats %}
+        <div class="stat reveal">
+          <div class="stat__num">{{ s.num }}</div>
+          <div class="stat__label">{{ s.label }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="hero__avatar" data-parallax="0.06" aria-label="Guanzhao Cheng 的 Q 版形象">
+      <div class="hero__avatar-card">
+        <img src="{{ url_for('static', filename='images/avatar-q.png') }}" alt="Guanzhao Cheng 的 Q 版形象" width="1024" height="1024" loading="eager" decoding="async">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURED PROJECTS ============ -->
+<section class="section container" id="work">
+  <div class="reveal section__head">
+    <div>
+      <p class="section__eyebrow">Selected Work</p>
+      <h2 class="section__title">精选项目</h2>
+    </div>
+    <a href="{{ url_for('projects.index') }}" class="section__more">全部项目 <span class="arrow">→</span></a>
+  </div>
+  <p class="section__lead">欢迎浏览我的作品，或许我们有相似的思想火花。</p>
+
+  <div class="grid grid--3 featured-grid" style="margin-top: 44px;">
+    {% for p in featured_projects %}
+      {% if p.kind == 'article' %}
+      <a href="{{ p.link }}" target="_blank" rel="noopener" class="card card--article reveal">
+        <div class="card__top">
+          <span class="card__tag">{{ p.tag or "Publication" }}</span>
+          <span class="card__venue">{{ p.venue }}{% if p.year %} · {{ p.year }}{% endif %}</span>
+        </div>
+        <h3 class="card__title">“{{ p.title }}”</h3>
+        {% if p.authors %}<p class="card__authors">{{ p.authors }}</p>{% endif %}
+        <p class="card__desc">{{ p.desc }}</p>
+        <div class="card__foot">
+          <span class="card__read">阅读全文 <span class="arrow">→</span></span>
+          {% if p.stack %}<div class="card__meta">{% for tech in p.stack %}<span class="chip">{{ tech }}</span>{% endfor %}</div>{% endif %}
+        </div>
+        <span class="card__shine"></span>
+      </a>
+      {% elif p.kind == 'experience' %}
+      <a href="{{ p.link or '#' }}" {% if p.link %}target="_blank" rel="noopener"{% endif %} class="card card--exp reveal">
+        <div class="card__brands">
+          <span class="brand brand--{{ p.brand_key or 'ctrip' }}">
+            {% if p.brand_logo %}<img src="{{ url_for('static', filename=p.brand_logo) }}" alt="{{ p.brand }}">{% endif %}{% if p.brand_text != false %}{{ p.brand }}{% endif %}
+          </span>
+          {% if p.status %}
+          <span class="card__status"><span class="card__status-dot"></span>{{ p.status }}</span>
+          {% endif %}
+        </div>
+        <h3 class="card__title">{{ p.title }}</h3>
+        <p class="card__role">{{ p.role }}</p>
+        <p class="card__desc">{{ p.desc }}</p>
+        {% if p.highlights %}
+        <ul class="card__list">
+          {% for hi in p.highlights %}<li>{{ hi }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if p.stack %}
+        <div class="card__meta">
+          {% for tech in p.stack %}<span class="chip">{{ tech }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        <span class="card__shine"></span>
+      </a>
+      {% else %}
+      <a href="{{ url_for('projects.index') }}" class="card reveal">
+        <span class="card__tag">{{ p.tag or "Project" }}</span>
+        <h3 class="card__title">{{ p.title }}</h3>
+        <p class="card__desc">{{ p.desc }}</p>
+        {% if p.stack %}
+        <div class="card__meta">
+          {% for tech in p.stack %}<span class="chip">{{ tech }}</span>{% endfor %}
+        </div>
+        {% endif %}
+      </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="section container" id="about">
+  <div class="about">
+    <div class="about__text reveal">
+      <p class="section__eyebrow">About</p>
+      <h2 class="section__title">关于我</h2>
+      <p>{{ site.profile.bio }}</p>
+      <p>做有温度的产品，做一个有温度的产品人，我正在培养属于自己的产品方法论。</p>
+      <p>如果有幸引起您的共鸣，或结交相同志向的朋友，请您联系我。<a href="{{ url_for('contact.index') }}" class="about__link">联系我 →</a></p>
+
+      <ul class="about__facts">
+        {% for item in site.profile.background %}
+        <li>
+          <span class="about__facts-icon">
+            {% if item.logo %}<img src="{{ url_for('static', filename=item.logo) }}" alt="" class="about__facts-logo">{% else %}{{ item.icon }}{% endif %}
+          </span>
+          {{ item.text }}
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div style="margin-top: 26px; display: flex; gap: 14px; flex-wrap: wrap;">
+        <a href="{{ url_for('projects.index') }}" class="btn btn--primary magnetic">全部项目</a>
+        <a href="{{ url_for('contact.index') }}" class="btn btn--ghost magnetic">聊聊合作</a>
+      </div>
+    </div>
+    <div class="about__visual" data-parallax="0.08">
+      <div class="about__gallery" data-gallery>
+        <div class="about__photo about__photo--1" data-depth="0.10">
+          <img src="{{ url_for('static', filename='images/about/photo1.jpg') }}" alt="生活照 1" loading="lazy">
+        </div>
+        <div class="about__photo about__photo--2" data-depth="0.18">
+          <img src="{{ url_for('static', filename='images/about/photo2.jpg') }}" alt="生活照 2" loading="lazy">
+        </div>
+        <div class="about__photo about__photo--4" data-depth="0.14">
+          <img src="{{ url_for('static', filename='images/about/photo4.jpg') }}" alt="生活照 4" loading="lazy">
+        </div>
+        <div class="about__photo about__photo--5" data-depth="0.12">
+          <img src="{{ url_for('static', filename='images/about/photo5.jpg') }}" alt="生活照 5" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

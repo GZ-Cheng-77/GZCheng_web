@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ site.profile.name }} · {{ site.profile.title }}{% endblock %}</title>
+  <meta name="description" content="{{ site.profile.tagline or '' }}" />
+  <meta name="author" content="{{ site.profile.name }}" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  {# Theme init — set before first paint to avoid a flash of the wrong theme. #}
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+  <div class="aurora-bg" aria-hidden="true">
+    <span class="aurora aurora--1"></span>
+    <span class="aurora aurora--2"></span>
+    <span class="aurora aurora--3"></span>
+  </div>
+
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <nav class="nav__links" id="navLinks">
+        {% for item in site.nav %}
+          <a href="{{ url_for(item.endpoint) if item.endpoint else item.url }}" class="nav__link">{{ item.label }}</a>
+        {% endfor %}
+      </nav>
+
+      <div class="nav__brand">
+        <a href="{{ url_for('home.index') }}" class="nav__logo">
+          <img src="{{ url_for('static', filename='images/logo-cat.png') }}" alt="" class="nav__logo-img" width="34" height="25">
+          {{ site.profile.brand }}
+        </a>
+        <div class="nav__actions">
+          <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题" title="切换主题">
+            <svg class="theme-toggle__sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+            <svg class="theme-toggle__moon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+          </button>
+          <button class="nav__burger" id="navBurger" aria-label="菜单" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <button class="to-top" id="toTop" aria-label="回到顶部" title="回到顶部">↑</button>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <p class="footer__copy">本站主题色灵感由小紫提供。©️版权归属网页作者，如需二创请联系作者</p>
+      <div class="footer__social">
+        {% for s in site.social %}
+          <a href="{{ s.url }}" class="footer__social-link" target="_blank" rel="noopener" aria-label="{{ s.label }}">{{ s.label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </footer>
+
+  {# Three.js constellation network for the hero background. #}
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+  <script type="module" src="{{ url_for('static', filename='js/hero.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

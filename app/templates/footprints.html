@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}足迹 · {{ site.profile.name }}{% endblock %}
+
+{% block body_class %}footprint-view{% endblock %}
+
+{% block content %}
+<section class="footprint">
+  <div class="footprint__bg" aria-hidden="true"></div>
+
+  <header class="footprint__head reveal">
+    <p class="section__eyebrow">{{ footprints.eyebrow }}</p>
+    <h2 class="section__title">{{ footprints.title }}</h2>
+    <p class="section__lead">{{ footprints.lead }}</p>
+  </header>
+
+  <div class="footprint__layout">
+    <div class="footprint__stage">
+      <div class="footprint__map" id="footprintMap" data-geo="{{ url_for('static', filename='data/china-geo.json') }}"></div>
+      <div class="footprint__glow" aria-hidden="true"></div>
+    </div>
+
+    <aside class="footprint__panel reveal">
+    <div class="footprint__stat">
+      <div class="footprint__stat-num"><b id="fpProv">0</b><span>省</span></div>
+      <div class="footprint__stat-num"><b id="fpCity">0</b><span>城</span></div>
+    </div>
+    <p class="footprint__stat-sub">已点亮的中国版图</p>
+    <ul class="footprint__legend" id="fpLegend"></ul>
+    <p class="footprint__hint">将光标移到省份或城市上，查看每段足迹的注脚。</p>
+    </aside>
+
+  </div><!-- /.footprint__layout -->
+
+  <div class="footprint__marquee" aria-label="足迹相册弹幕">
+    <p class="footprint__marquee-title">足迹相册 · 路上的瞬间</p>
+    {% for row in marquee_rows %}
+    <div class="marquee__row marquee__row--{{ loop.index }}">
+      <div class="marquee__track">
+        {% for img in row %}<div class="marquee__item"><img src="{{ url_for('static', filename='images/marquee/' ~ img) }}" alt="足迹相册照片"></div>{% endfor %}
+        {% for img in row %}<div class="marquee__item"><img src="{{ url_for('static', filename='images/marquee/' ~ img) }}" alt="足迹相册照片"></div>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="footprint__tip" id="footprintTip" role="status" aria-live="polite"></div>
+
+  <script id="footprintData" type="application/json">{{ footprints | tojson }}</script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script src="{{ url_for('static', filename='js/footprints.js') }}"></script>
+</section>
+{% endblock %}

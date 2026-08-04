@@ -1,0 +1,101 @@
+# 2026-07-30
+
+## 新建个人主页 Python 项目（Flask）
+- 在 `/Users/cccgz/Desktop/程冠肇的网站/` 从零搭建了可 PyCharm 直接打开的 Flask 个人主页框架。
+- 结构：`run.py`(入口) / `app/`（应用工厂、blueprints、utils、templates、static、content）。
+- 设计系统：玻璃拟态、渐变光晕、明暗主题切换、滚动揭示、磁性按钮；Three.js 粒子英雄区（CDN importmap，跟随鼠标、随主题变色、尊重 reduced-motion）。
+- 内容驱动：所有文案/项目/社交链接放在 `app/content/site.yaml` 与 `projects.yaml`，改内容不碰代码。
+- 已用 `app.test_client()` 验证 `/`、`/projects`、`/contact` 返回 200，`/nope` 返回 404，静态资源与模板变量均正常。
+- 注意：本沙箱设置了 `HTTP_PROXY=127.0.0.1:54129`，curl 直连 localhost:5000 会返回 403 —— 这是代理拦截，不是代码问题。验证请走 Flask 测试客户端，或在 PyCharm 本地运行。
+
+## 内容更新（用户「Mr.Runch」= 程冠肇）
+- 右上角导航品牌名改为 `Mr.Runch的主页`（site.yaml `profile.brand`；base.html 导航重排为「左导航 / 右品牌+主题切换」）。
+- 基本信息：中国科学院大学硕士生、本科西安交通大学、兼职互联网产品经理（`profile.background` 在首页「关于」展示；`profile.title` 改为该身份）。
+- 邮箱改为 `mrrunch@163.com`；删除 GitHub、掘金社交栏（`social` 置空 `[]`）。
+- 旧 stats 占位（5+年开发等）改为身份相关（UCAS / XJTU / PM），避免虚假开发经历。
+
+## 静态发布能力（冻结 + 多平台部署配置）
+- 新增 `freeze.py`：用 `Frozen-Flask` 把 Flask 应用冻结成静态站到 `./build`，开启 `FREEZER_RELATIVE_URLS`，并写入 `.nojekyll`。
+- 关键坑：Frozen-Flask 的相对目标路径是 `app.root_path`（即 `app/build`），必须把 `FREEZER_DESTINATION` 设成绝对路径（项目根的 `build`）；页面路由需尾斜杠 `/projects/`、`/contact/` 才能生成 `projects/index.html` 目录结构。
+- 链接全部改 `url_for`（site.yaml nav 用 `endpoint`，base/home 用 `url_for('home.index')` 等），冻结后导航在子页自动变为 `../index.html`，可移植到 GitHub 项目页/Netlify 等子目录。
+- 联系表单 `onsubmit` 改为调用 `mailto:mrrunch@163.com`，无需后端即可发送留言。
+- 部署配置：`.github/workflows/deploy.yml`(GitHub Pages Actions)、`netlify.toml`、`vercel.json`；README 增加「发布成静态站」章节。
+- 已本地验证：`python freeze.py` 生成 `build/{index.html, projects/index.html, contact/index.html, static/*, .nojekyll}`，相对链接与 mailto 正确；动态 `/` `/projects/` `/contact/` 均 200，无尾斜杠 308 重定向。
+
+## 主页美化（6 项全做）+ 文案变更
+- 文案：badge `正在接受新项目合作` → `正在寻找新的合作机会`；英雄区 H1 `你好，我是 程冠肇` → `你好，这里是Guanzhao Cheng的个人空间`（打字机逐字显示，尊重 reduced-motion）。
+- 美化 1：项目卡片 3D 倾斜跟随光标 + 鼠标光斑扫过（main.js 鼠标移动 + CSS `.card__shine` radial-gradient）。
+- 美化 2：顶部阅读进度条（`.reading-progress`，scaleX 随滚动）+ 导航毛玻璃随滚动加深（已有 `.is-scrolled`）。
+- 美化 3：英雄区打字机（main.js typewriter，前缀「你好，这里是」静态 + `#heroTyped` 渐变打字）。
+- 美化 4：滚动视差（`[data-parallax]` 属性，hero__inner=-0.04 / about__visual=0.08，rAF 节流）。
+- 美化 5：能力雷达图（SVG，main.js `drawRadar` 读 `site.skills` 数据驱动；含图例）。
+- 美化 6：返回顶部浮钮 `.to-top` + 页脚品牌。
+- 数据驱动：site.yaml 新增 `skills` 列表（产品设计/工程实现/视觉设计/沟通协作/数据分析，value 0~1）；`get_site_config()` 必须显式带上 `skills` 键，否则模板 `site.skills` 为 Undefined 报错（已修）。
+- 两行标题 tagline（中国科学院大学硕士生 / 互联网产品经理）保持不变。
+- 验证：全部页面 200/404 正常，文案与结构均命中，JS 语法 OK，冻结产物含新元素。
+
+## 删除雷达栏 + 英雄区 SCROLL（用户认为影响美观）
+- 移除首页「能力雷达」卡片（home.html 中 `.radar-card` 整块）+ 英雄区底部 `.hero__scroll`（SCROLL 文字 + 竖线，与 stats 的 XJTU 卡片在小屏重叠）。
+- 同步清理死代码：style.css 删 `.hero__scroll`/`@keyframes scrolldown`/`.radar-card*`/`#skillRadar` 及移动端 `.radar-card` 单列规则；main.js 删 `drawRadar()` 函数与调用。
+- 保留：`about__visual` 的 `data-parallax` 视差（字母徽章板仍漂移）；site.yaml/ content.py 的 `skills` 字段暂留（已无引用，无害）。
+- 验证：雷达与 SCROLL 均不在首页，各页 200/404 正常，JS 语法 OK。
+- 用户偏好信号：不喜欢「SCROLL 提示」这类引导元素；介意装饰元素与内容卡片重叠。后续美化应克制、避免冗余引导 UI。
+
+## 英雄区文案/字号微调（第 2 轮）
+- H1 字号 `clamp(2.6rem,7vw,5.2rem)` → `clamp(1.85rem,4.2vw,3rem)`，并加 `max-width:22ch` 让其占两行（原来太大）。
+- 徽章 `正在寻找新的合作机会` → `中国科学院大学硕士生·互联网产品经理`（去掉绿点，用居中黑点 `·` 分隔，site.yaml `profile.title` 原含空格版「 · 」，此处硬编码无空格版）。
+- 删除底部两行标题 `hero__tagline`（原 `{{ site.profile.title.split(' · ') }}` 的 `<br>` 两行）；现身份只由徽章承载，H1 只保留「你好，这里是 Guanzhao Cheng 的个人空间」打字机。
+- 验证：三页 200/404 正常，徽章新文案命中、旧文案与 `hero__tagline` 均移除；已重新 `freeze.py` 同步 build。
+
+## 主页精修（第 3 轮）
+- H1：渐变名字 `.gradient-text` 加 `font-size:1.14em`（仅放大英文名字，前缀「你好，这里是」不变）；`.hero__title` `max-width:22ch`→`28ch`，确保「Guanzhao Cheng」完整停在第一行、不撑进第二行（仍两行）。
+- 徽章美化：渐变描边（padding-box/border-box 双背景）、悬停浮起+加阴影、渐变小圆点（`.dot` 重加回 home.html）、`::before` 微光扫过动画 `badgeShine`；并删除已不用的 `.hero__tagline` 死代码。
+- stats 文案：UCAS「硕士在读」→「硕士」、XJTU「本科院校」→「本科」、PM「产品兼职」→「工作」（site.yaml）。
+
+## 英雄区 Q 版形象（方案 A）
+- 用用户提供的照片通过 ImageGen 生成 Q 版 3D 头像，保存为 `app/static/images/avatar-q.png`（透明背景）。
+- 首页英雄区重构为 `.hero__grid` 双栏：左侧 `.hero__text` 保留徽章/标题/CTA/stats，右侧 `.hero__avatar` 放置头像卡片。
+- 头像卡片：圆形玻璃框、渐变描边、背后柔光晕、缓慢上下浮动 `avatarFloat` + 光晕呼吸 `avatarGlow`；滚动视差 `data-parallax="0.06"` 与左侧文字反向移动。
+- 响应式：移动端自动变为单列，头像宽度限制为 `min(260px, 68vw)`，整体居中。
+- 验证：三页 200/404 正常，头像路径与结构均命中，CSS 括号平衡，冻结产物含头像资源。
+
+## 英雄区背景从「马赛克」改造成柔光星云
+- 用户反馈原背景像马赛克：根因是 hero.js 的「星座连线」(LineSegments, LINK_DIST=18) 在屏幕上织成网格。
+- 已移除全部连线，重写为 Three.js 柔光粒子星云：用 canvas 生成的径向渐变 sprite 贴图（圆形光点而非方块像素）+ ShaderMaterial 自定义点大小(attribute aScale) + AdditiveBlending 叠加发光；顶点色两色（紫/青为主，少量粉）随主题切换重算；缓慢漂移、正弦 bob、慢旋转、跟随鼠标视差、尊重 reduced-motion。
+- CSS 配套：aurora 极光模糊 90px→120px、新增第 4 个柔光球 `.aurora--4`、light 主题透明度降到 0.26；英雄区加 `.hero::after` 径向暗角(vignette)，让星云在屏幕边缘自然淡出。
+- 验证：hero.js 语法 OK、CSS 括号平衡、三页 200/404 正常、`LineSegments` 已无、`.hero::after` 存在，已重新 freeze。
+
+## Q版头像背景修正 + 主页星点可见性修复
+- 用户反馈：1) Q版头像 `avatar-q.png` 背景是马赛克；2) 我上一版主页星云背景看不到星点。
+- Q版头像：用 ImageGen 重新生成，prompt 明确要求背景为干净柔和的紫→青渐变（lavender purple to cyan）、no grid/no noise/no mosaic，已替换为 `app/static/images/avatar-q.png`。新头像右下角有「AI生成」水印。
+- 主页星点：上一版用 ShaderMaterial 时 `gl_PointSize` 计算过小导致星点亚像素、肉眼不可见。回退到经过验证的 `THREE.PointsMaterial` + 柔光 sprite + 顶点色，size=2.8、sizeAttenuation=true；主题切换时：dark 用 AdditiveBlending（发光），light 用 NormalBlending（明亮背景上仍可见）。保留无连线、慢旋转、鼠标视差、reduced-motion 关闭。
+- 验证：hero.js 语法 OK、CSS 括号平衡、三页 200/404 正常、avatar 路径命中、`PointsMaterial` 与两种 blending 均存在，已重新 freeze。
+
+## 微调：星点减量、头像缩小、去眼镜
+- 用户要求：星点太多→少一点；Q版头像太大→小一点；去掉眼镜。
+- hero.js：`COUNT` 由 130/70 降到 78/34（桌面/移动），星点明显变稀疏。
+- style.css：`.hero__avatar-card` 宽度由 `min(360px,30vw)` 降到 `min(300px,25vw)`；移动端 `min(260px,68vw)`→`min(215px,58vw)`。
+- 头像：用 ImageGen 图生图（input_fidelity=high）基于旧 `avatar-q.png` 去眼镜，新图覆盖为 `avatar-q.png`；带眼镜版备份为 `avatar-q-withglasses.png`。生成首调命中账户150任务上限，重试成功。
+- 验证：主页 200、avatar 引用命中、COUNT 已降；重新 freeze，build 含新头像。注意：新头像可能仍带「AI生成」水印。
+
+## 英雄区背景：星云 → 流动极光渐变
+- 用户反馈 Three.js 星点「星云」不好看，要求换背景。经提问选定「流动极光渐变」风格。
+- 已彻底移除粒子星云：`home.html` 删 `<canvas id="hero-canvas">`，改为 `.hero__aurora` 层（4 个 `.ha` 模糊光晕 span）；`base.html` 删除 importmap 与 `hero.js` 模块脚本；`style.css` 把 `#hero-canvas` 规则换成 `.hero__aurora` 样式 + `haFlow1/2/3` 关键帧；删除无用的 `app/static/js/hero.js`。
+- 效果：纯 CSS 大尺寸模糊光晕（紫/青/粉/蓝）缓慢漂偏移交融合，柔和无颗粒；沿用 `.hero::after` 暗角让边缘自然淡出；`[data-theme="light"]` 下调 opacity 到 0.4；`prefers-reduced-motion` 下全局 `animation:none` 自动静止。性能优于 WebGL，无外部 three.js 依赖。
+- 验证：主页 200、hero__aurora 存在、hero-canvas 与 three/hero.js 引用均已清除、avatar 仍在；重新 freeze，build/index.html 含 hero__aurora。
+
+## 回退：流动极光 → 精致星云网络
+- 用户觉得光晕太浓，明确表示还是喜欢「星云网络」，要求做的好看。
+- 撤掉上一步的 `.hero__aurora`（home.html 删 div、style.css 删 `.hero__aurora`/`.ha-*` 规则与 haFlow 关键帧、改回 `#hero-canvas`）；重新接回 Three.js：base.html 恢复 importmap + `hero.js` 模块脚本；新建 `app/static/js/hero.js`。
+- 新版 hero.js 关键点（避免早期「马赛克网格」）：星点稀疏（桌面 92 / 移动 48），`LINK_DIST=26` 只连接**真正邻近**的星 → 呈现优雅星座而非密网；连线用 `LineBasicMaterial` 顶点色 + opacity 0.16，端点色取两星色 *0.55 变暗；每帧 O(n²) 重建近邻线段（maxSeg=92*91/2，开销极小）。星点为柔光 sprite（`PointsMaterial` size 2.9），主题切换暗色 Additive / 亮色 Normal；统一 group 缓慢自转（0.0003）+ 鼠标视差 + reduced-motion 隐藏画布。全局 `.aurora-bg` 仍保留作底层微光。配色紫/青为主、少量粉。
+- 验证：`node --check` 语法 OK；主页 200、canvas 存在、hero.js 与 three importmap 引用就位、aurora div 已移除；重新 freeze，build/index.html 含 hero-canvas、hero.js 已拷贝。
+- 用户反馈圆形发光星点「像痘痘」→ 把 hero.js 的 `makeSprite()` 从径向圆形渐变贴图改为**带圆角(12)与斜向高光的方块贴图**（精致几何瓷片感，非痘点），`PointsMaterial.size` 由 2.9→2.6；连线网络/星座逻辑保持不变。用户明确喜欢「星云网络」概念，只是不要圆点。验证：node 语法 OK、主页 200、canvas 与 hero.js 引用就位、重新 freeze，build/static/js/hero.js 已更新。
+- 用户要求三张 stat 卡片（UCAS/XJTU/PM）文案改「硕士在读→硕士、本科院校→本科、产品兼职→工作」并加交互。经核查：**文案在 site.yaml 早已是「硕士/本科/工作」**（旧串全项目零残留，此前已改过），仅重新 freeze 同步 build/。交互新增：CSS `.stat` 加 `:hover` 上浮(-8px)+主题色描边辉光+跟随光标光晕(`::before` radial-gradient 用 --mx/--my)+数字放大1.06+label提亮，过渡 .45s；main.js 新增 `.stat` 磁吸跟随(resumeMotion 下跳过)。验证：main.js 语法 OK、主页 200、三卡片存在、新旧文案校验通过、重新 freeze，build 已含新文案与样式。
+- **关键坑（已修复）**：用户坚称主页仍显示旧文案「硕士在读/本科院校/产品兼职」，但源文件与测试客户端渲染均正确。根因：`app/utils/content.py` 的 `load_yaml()` 被 `@functools.lru_cache` 缓存，常驻 Flask 服务进程永不重读 YAML → 一直用首次启动时的旧快照。`home.py` 的 stats/site 都经此缓存。修复：移除 `lru_cache`（个人站 YAML 极小，每次请求实时读，性能零感知）。教训：对「用户说看到旧内容、但源正确」的情况，优先怀疑内容加载器的进程级缓存 / 浏览器缓存 / 老服务进程，而非重改已正确的源。修正后需提醒用户重启服务(Ctrl+C + `python run.py`)并硬刷新(Cmd/Ctrl+Shift+R)。
+- 用户反馈背景网格连线偏多 → 在 hero.js 给每个节点新增 `connected[]` 标记（约 52% 节点 `connected=false` 为孤岛，仅显示方块不连线），连线循环对 `!connected[i||j]` 的节点直接 `continue`，使约一半节点彻底断连、网络明显变稀；同时把 `LINK_DIST` 由 26 降到 23 进一步减少连线。验证：node 语法 OK、主页 200、canvas 与 hero.js 引用就位、`connected` 逻辑存在；重新 freeze，build/static/js/hero.js 已更新。
+- **作品栏制作**：① home.html 精选作品副标题改为「欢迎浏览我的作品，或许我们有相似的思想火花。」（替换原「一些我引以为豪的项目…」）。② projects.yaml 第一个卡片（原 Aurora 仪表盘）改为 PLOS ONE 论文：tag=学术论文、title="Tag-mediated effect on the dynamics of social influence"、kind=article、venue=PLOS ONE、year=2025、authors="Guanzhao Cheng et al."、link=该 PLOS 链接、stack=[Computational Social Science, Opinion Dynamics]。③ 两页（home 精选区 + projects 页）卡片循环加 `p.kind=='article'` 分支，渲染专属文章卡片：顶部 tag+venue·year、标题加引号、作者行、「阅读全文 →」+stack chips，含 `.card__shine`；④ style.css 新增 `.card--article` 系列样式（强调色边框+顶部渐变饰条+venue/阅读链接渐变文字+箭头上移动效）。验证：两页 200、副标题更新、文章卡片与旧文案/旧仪表盘均消失、论文链接与「PLOS ONE · 2025」就位；重新 freeze，build 两页均含 card--article。
+- **作品栏第二张卡片 = 携程/去哪儿实习**：① projects.yaml 第二项（原 FluxUI Kit）改为实习条目：tag=数据产品实习、title=投放数据产品实习生、role=去哪儿旅行·渠道产品部（携程集团）、kind=experience、period=2024、highlights（2 条精简：广告主资产与后转数据基建/效率提升15%、关键词渠道数据治理/业务看板）、link=https://www.qunar.com、stack=[数仓建模,需求文档,数据看板,API重构]。② 新建两个矢量 logo：`app/static/images/logo-ctrip.svg`（蓝色海豚 path #2577e3）、`logo-qunar.svg`（橙色 Q 圆环+斜线 #FF7700），内联 `<img>` 引入，无外部依赖/无水印。③ 两页卡片循环加 `p.kind=='experience'` 分支（`{% elif %}`），渲染实习卡片：顶部双品牌 logo 行（携程集团蓝/去哪儿旅行橙）+ 职位标题 + 部门角色行 + 简介 + 渐变方块项目符号的 highlights 列表 + stack chips + `.card__shine`；④ style.css 新增 `.card--exp` 系列样式（品牌色边框、`.card__brands`/`.brand`/品牌色、`.card__role`、`.card__list` 渐变方块列表符号）。验证：两页 200、实习卡片与双 logo 就位、15% 与去哪儿链接命中、旧 FluxUI 消失；重新 freeze，build 两页含 card--exp 且 logo-*.svg 已拷贝。
+- **实习卡片微调（用户三轮反馈）**：① 部门 role 去掉「（携程集团）」→ `去哪儿旅行 · 渠道产品部`。② 两个 logo 重绘为更贴近官方 app 图标的 iOS 风格圆角方块（蓝渐变海豚 / 橙渐变 Q+尾），`logo-ctrip.svg`/`logo-qunar.svg` 覆盖重写（仍为我手绘的「忠实矢量重绘」，非官方商标二进制文件——已向用户说明可替换官方文件）。③ 商标栏文字由中文「携程集团 / 去哪儿旅行」改为英文名 `Ctrip / Qunar`（alt 同步），两页模板（home.html / projects.html）`card__brands` 行同步。验证：两页 200、role 已精简、双品牌显示 Ctrip/Qunar、旧中文品牌名全项目零残留、logo 引用就位；重新 freeze，build 两页含 Ctrip/Qunar 与更新后的 logo svg。
+- **用户直接提供官方 logo 并指出我臆测造型的错误**：① 我此前把 Qunar 错当成 orange「Q」，实际 app 商标是**白骆驼+青绿底**；Ctrip 也简化为普通海豚剪影，与官方曲线不符。② 将用户给的 `/Users/cccgz/Desktop/download/from chrome/ctrip-modern-design-.svg` 原样写入 `app/static/images/logo-ctrip.svg`（含官方 #2577e2 / #fd9814 / #d0e1f8 配色）。③ 将用户截图 `截屏2026-07-30 18.17.55.png` 拷贝为 `app/static/images/logo-qunar.png`（白骆驼青绿底）。④ 两页模板中 Qunar 的 `<img>` 引用由 `.svg` 改为 `.png`，删除旧的 `logo-qunar.svg`；CSS `.brand--qunar` 文字色由 #ff7700 改为青绿 `#4ECDC4`。验证：两页 200、Ctrip 官方 SVG 与 Qunar PNG 引用就位、旧 `.svg` 引用已清除；重新 freeze，build 含两个新 logo 文件。教训：涉及品牌商标时必须优先向用户索取官方素材，不应凭记忆/臆测自行绘制。
+- **两商标间加格挡分隔**：用户要求 Ctrip 与 Qunar 之间加一个美观的「格挡」。仅在 CSS 给 `.brand--ctrip::after` 加一条竖向渐隐分隔线（1px 宽、16px 高、margin-left:14px、`linear-gradient(180deg, transparent, var(--border-strong), transparent)` 上下淡出），不动模板。验证：两页 200、分隔线 CSS 就位、双 logo 引用未受影响；重新 freeze，build/static/css/style.css 含该规则。
+- **导航小猫 logo（改用原图去背景）**：上一轮我手绘 SVG 被用户否决（"不允许重新画，用原图只去背景"）。改为：用 anaconda 的 PIL+numpy 读用户原图 `clipboard-2026-07-30T10-33-17-239Z-fdbc0e8a.jpg`（JPEG/RGB/1920×1408，背景为接近纯白非棋盘格），以「min 通道 >=242 完全透明、<=228 不透明、中间线性羽化」把白底变透明，裁掉透明留白后输出 `app/static/images/logo-cat.png`（420×308 RGBA，角落 alpha=0、猫主体 alpha=255）。删除手绘 `logo-cat.svg`。`base.html` 引用改为 `logo-cat.png`，CSS `.nav__logo-img { height:25px; width:auto; }` 按比例显示。实习卡片分隔线仍为 2px。验证：主页 200、导航用 png 且 svg 已移除、品牌文字完整；重新 freeze，build 含 logo-cat.png。

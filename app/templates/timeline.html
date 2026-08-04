@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}时间轴 · {{ site.profile.name }}{% endblock %}
+
+{# 让 <body> 拿到 timeline-view：整页强制深空配色，顶部文字/导航全部转为浅色 #}
+{% block body_class %}timeline-view{% endblock %}
+
+{% block content %}
+<section class="section container timeline-page">
+  {# 满视口星空层（position: fixed），页面两侧不再有白边 #}
+  <div class="timeline__stars" aria-hidden="true"></div>
+
+  {# 顶部超大土星：整颗星球远大于页面，只有下方那道圆边 + 前景星环露出来，作为顶部的"地基" #}
+  <div class="timeline__saturn" aria-hidden="true">
+    <svg class="saturn" viewBox="0 0 1600 640" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <defs>
+        <!-- 球体本体：深空暗面，越靠下越暖 -->
+        <radialGradient id="satBody" gradientUnits="userSpaceOnUse" cx="700" cy="200" r="980">
+          <stop offset="0"    stop-color="#3a2f63"/>
+          <stop offset="0.42" stop-color="#211b41"/>
+          <stop offset="1"    stop-color="#0a0b1e"/>
+        </radialGradient>
+        <!-- 顶部阴影：把星球上半部压暗，保证标题/导航文字清晰 -->
+        <linearGradient id="satShade" gradientUnits="userSpaceOnUse" x1="800" y1="-680" x2="800" y2="440">
+          <stop offset="0"    stop-color="#05061a" stop-opacity="0.92"/>
+          <stop offset="0.62" stop-color="#05061a" stop-opacity="0.52"/>
+          <stop offset="1"    stop-color="#05061a" stop-opacity="0"/>
+        </linearGradient>
+        <!-- 边缘光：沿球体轮廓一圈，可见的只有下方那道金色圆边 -->
+        <radialGradient id="satLimb" gradientUnits="userSpaceOnUse" cx="800" cy="-120" r="560">
+          <stop offset="0.70"  stop-color="#f6b04a" stop-opacity="0"/>
+          <stop offset="0.90"  stop-color="#e59a45" stop-opacity="0.34"/>
+          <stop offset="0.972" stop-color="#ffd9a0" stop-opacity="0.86"/>
+          <stop offset="1"     stop-color="#fff4de" stop-opacity="1"/>
+        </radialGradient>
+        <!-- 大气辉光：溢出球体之外的一圈柔光 -->
+        <radialGradient id="satHalo" gradientUnits="userSpaceOnUse" cx="800" cy="-120" r="720">
+          <stop offset="0.74" stop-color="#f6b04a" stop-opacity="0"/>
+          <stop offset="0.782" stop-color="#f6b04a" stop-opacity="0.30"/>
+          <stop offset="0.84" stop-color="#ffd9a0" stop-opacity="0.10"/>
+          <stop offset="1"    stop-color="#7c5cff" stop-opacity="0"/>
+        </radialGradient>
+        <!-- 星环：两端没入宇宙，中段最亮 -->
+        <linearGradient id="satRing" gradientUnits="userSpaceOnUse" x1="-300" y1="0" x2="1900" y2="0">
+          <stop offset="0"    stop-color="#c9955c" stop-opacity="0"/>
+          <stop offset="0.16" stop-color="#e8c48f" stop-opacity="0.52"/>
+          <stop offset="0.44" stop-color="#fff0cf" stop-opacity="0.88"/>
+          <stop offset="0.66" stop-color="#e8c48f" stop-opacity="0.62"/>
+          <stop offset="0.88" stop-color="#c9955c" stop-opacity="0.30"/>
+          <stop offset="1"    stop-color="#c9955c" stop-opacity="0"/>
+        </linearGradient>
+        <!-- 顶部压暗罩：导航栏所在的这一条最暗 -->
+        <linearGradient id="satScrim" gradientUnits="userSpaceOnUse" x1="800" y1="0" x2="800" y2="640">
+          <stop offset="0"    stop-color="#05061a" stop-opacity="0.78"/>
+          <stop offset="0.38" stop-color="#05061a" stop-opacity="0.40"/>
+          <stop offset="0.74" stop-color="#05061a" stop-opacity="0.08"/>
+          <stop offset="1"    stop-color="#05061a" stop-opacity="0"/>
+        </linearGradient>
+
+        <clipPath id="satClip"><circle cx="800" cy="-120" r="560"/></clipPath>
+        <clipPath id="satRingFront" clipPathUnits="userSpaceOnUse">
+          <rect x="-1400" y="-120" width="4400" height="2400"/>
+        </clipPath>
+        <filter id="satSoft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="16"/>
+        </filter>
+      </defs>
+
+      <!-- 1) 星环整圈（后半环会被球体挡住）。
+           环上叠加一层带疏密的"物质带"，沿轨道缓慢流动 = 星环自转的视觉效果。 -->
+      <g transform="rotate(-13 800 -120)" class="saturn__ring">
+        <ellipse cx="800" cy="-120" rx="1090" ry="300" fill="none" stroke="url(#satRing)" stroke-width="26" opacity="0.55"/>
+        <ellipse cx="800" cy="-120" rx="1000" ry="275" fill="none" stroke="url(#satRing)" stroke-width="52" opacity="0.80"/>
+        <ellipse cx="800" cy="-120" rx="898"  ry="247" fill="none" stroke="url(#satRing)" stroke-width="28" opacity="0.42"/>
+        <ellipse class="saturn__band saturn__band--a" cx="800" cy="-120" rx="1046" ry="288" fill="none"
+                 stroke="#fff2d6" stroke-width="12" opacity="0.30"/>
+        <ellipse class="saturn__band saturn__band--b" cx="800" cy="-120" rx="962"  ry="265" fill="none"
+                 stroke="#ffe3b0" stroke-width="18" opacity="0.24"/>
+      </g>
+
+      <!-- 2) 大气辉光 -->
+      <circle cx="800" cy="-120" r="720" fill="url(#satHalo)" class="saturn__halo"/>
+
+      <!-- 3) 球体 -->
+      <circle cx="800" cy="-120" r="560" fill="url(#satBody)"/>
+
+      <!-- 4) 云带（裁切在球体内，柔化） -->
+      <g clip-path="url(#satClip)" filter="url(#satSoft)">
+        <ellipse cx="800" cy="30"  rx="700" ry="44" fill="#8a6bb0" opacity="0.16"/>
+        <ellipse cx="800" cy="150" rx="640" ry="38" fill="#c98b45" opacity="0.18"/>
+        <ellipse cx="800" cy="252" rx="520" ry="30" fill="#e0a95f" opacity="0.18"/>
+        <ellipse cx="800" cy="342" rx="400" ry="24" fill="#f0c07a" opacity="0.16"/>
+      </g>
+
+      <!-- 5) 上半部压暗 → 6) 下方金色圆边 -->
+      <circle cx="800" cy="-120" r="560" fill="url(#satShade)"/>
+      <circle cx="800" cy="-120" r="560" fill="url(#satLimb)"/>
+
+      <!-- 7) 前景星环：从球体正前方横穿而过（同样带流动的物质带） -->
+      <g transform="rotate(-13 800 -120)">
+        <g clip-path="url(#satRingFront)" class="saturn__ring">
+          <ellipse cx="800" cy="-120" rx="1090" ry="300" fill="none" stroke="url(#satRing)" stroke-width="26" opacity="0.60"/>
+          <ellipse cx="800" cy="-120" rx="1000" ry="275" fill="none" stroke="url(#satRing)" stroke-width="52" opacity="0.88"/>
+          <ellipse cx="800" cy="-120" rx="898"  ry="247" fill="none" stroke="url(#satRing)" stroke-width="28" opacity="0.46"/>
+          <ellipse class="saturn__band saturn__band--a" cx="800" cy="-120" rx="1046" ry="288" fill="none"
+                   stroke="#fff2d6" stroke-width="12" opacity="0.34"/>
+          <ellipse class="saturn__band saturn__band--b" cx="800" cy="-120" rx="962"  ry="265" fill="none"
+                   stroke="#ffe3b0" stroke-width="18" opacity="0.28"/>
+        </g>
+      </g>
+
+      <!-- 8) 顶部压暗罩，保证导航栏与标题文字可读 -->
+      <rect x="0" y="0" width="1600" height="640" fill="url(#satScrim)"/>
+    </svg>
+  </div>
+
+  <div class="projects-head reveal">
+    <div class="projects-head__text">
+      <p class="section__eyebrow">Timeline</p>
+      <h2 class="section__title">成长时间轴</h2>
+      <p class="section__lead">把每一段经历按时间串成一条线——从正在进行的事，一路回看那些塑造了我的项目与瞬间。</p>
+    </div>
+    <div class="projects-head__media projects-head__media--stacked" aria-hidden="true">
+      <div class="projects-head__pair">
+        <img class="projects-head__photo" src="{{ url_for('static', filename='images/projects-head/timeline-portrait.jpg') }}" alt="">
+        <img class="projects-head__photo projects-head__photo--offset" src="{{ url_for('static', filename='images/projects-head/timeline-balloon.jpg') }}" alt="">
+      </div>
+      <img class="projects-head__photo projects-head__photo--third" src="{{ url_for('static', filename='images/projects-head/timeline-extra.jpg') }}" alt="">
+    </div>
+  </div>
+
+  <div class="timeline reveal" style="margin-top: 56px;">
+    {% for p in projects %}
+      {% set side = 'left' if loop.index0 % 2 == 0 else 'right' %}
+      <div class="timeline__item timeline__item--{{ side }}">
+        <span class="timeline__node" aria-hidden="true"></span>
+        <span class="timeline__year">{{ p.timeline_year }}</span>
+
+        {% if p.kind == 'article' %}
+        {% set _url = url_for('static', filename=p.file) if p.file else p.link %}
+        <a href="{{ _url }}" target="_blank" rel="noopener" class="tl-card card--article">
+          <div class="card__top">
+            <span class="card__tag">{{ p.tag or "Publication" }}</span>
+            <span class="card__venue">{{ p.venue }}{% if p.year %} · {{ p.year }}{% endif %}</span>
+          </div>
+          <h3 class="card__title">“{{ p.title }}”</h3>
+          {% if p.authors %}<p class="card__authors">{{ p.authors }}</p>{% endif %}
+          <p class="card__desc">{{ p.desc }}</p>
+          {% if p.highlights %}
+          <ul class="card__list">
+            {% for hi in p.highlights %}<li>{{ hi }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          <div class="card__foot">
+            <span class="card__read">{{ p.read_label or "阅读全文" }} <span class="arrow">→</span></span>
+            {% if p.stack %}<div class="card__meta">{% for tech in p.stack %}<span class="chip">{{ tech }}</span>{% endfor %}</div>{% endif %}
+          </div>
+        </a>
+        {% elif p.kind == 'experience' %}
+        {% set _url = url_for('static', filename=p.file) if p.file else (p.link or '') %}
+        {% if _url %}
+        <a href="{{ _url }}" target="_blank" rel="noopener" class="tl-card card--exp">
+        {% else %}
+        <div class="tl-card card--exp">
+        {% endif %}
+          <div class="card__brands">
+            <span class="brand brand--{{ p.brand_key or 'ctrip' }}">
+              {% if p.brand_logo %}<img src="{{ url_for('static', filename=p.brand_logo) }}" alt="{{ p.brand }}">{% endif %}{% if p.brand_text != false %}{{ p.brand }}{% endif %}
+            </span>
+            {% if p.status %}
+            <span class="card__status"><span class="card__status-dot"></span>{{ p.status }}</span>
+            {% endif %}
+          </div>
+          <h3 class="card__title">{{ p.title }}</h3>
+          <p class="card__role">{{ p.role }}</p>
+          <p class="card__desc">{{ p.desc }}</p>
+          {% if p.highlights %}
+          <ul class="card__list">
+            {% for hi in p.highlights %}<li>{{ hi }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          {% if p.read_label or p.stack %}
+          <div class="card__foot">
+            {% if p.read_label %}<span class="card__read">{{ p.read_label }} <span class="arrow">→</span></span>{% endif %}
+            {% if p.stack %}
+            <div class="card__meta">
+              {% for tech in p.stack %}<span class="chip">{{ tech }}</span>{% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+        {% if _url %}</a>{% else %}</div>{% endif %}
+        {% elif p.kind == 'teaser' %}
+        <div class="tl-card card--teaser">
+          <div class="card__teaser-stage">
+            <span class="card__teaser-orbit"></span>
+            <span class="card__teaser-orbit card__teaser-orbit--2"></span>
+            <span class="card__teaser-star">✦</span>
+          </div>
+          <div class="card__teaser-dots"><i></i><i></i><i></i></div>
+          <h3 class="card__title">{{ p.title }}</h3>
+          <p class="card__desc">{{ p.desc }}</p>
+        </div>
+        {% else %}
+        <a href="{{ p.link or '#' }}" {% if p.link %}target="_blank" rel="noopener"{% endif %} class="tl-card">
+          <span class="card__tag">{{ p.tag or "Project" }}</span>
+          <h3 class="card__title">{{ p.title }}</h3>
+          <p class="card__desc">{{ p.desc }}</p>
+          {% if p.stack %}
+          <div class="card__meta">
+            {% for tech in p.stack %}<span class="chip">{{ tech }}</span>{% endfor %}
+          </div>
+          {% endif %}
+        </a>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="timeline__spine" aria-hidden="true"></div>
+  </div>
+
+  <div class="timeline__foot reveal">
+    <a class="timeline__back" href="{{ url_for('projects.index') }}">← 返回项目网格视图</a>
+  </div>
+
+  {% if not projects %}
+  <p style="margin-top: 40px; color: var(--text-dim);">还没有项目，去 <code>app/content/projects.yaml</code> 添加吧。</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+# 站点资料 —— 直接在这里改，不用碰代码
+
+# 自定义域名（用于 GitHub Pages / 静态托管绑定自己的域名）。
+# 例如：custom_domain: chengguanzhao.com  或  custom_domain: www.chengguanzhao.com
+# 留空 "" 则不绑定，使用平台默认域名。配置后运行 python freeze.py 会自动生成 build/CNAME。
+custom_domain: chengguanzhao.com
+
+profile:
+  name: 程冠肇
+  brand: Mr.Runch的主页        # 右上角显示的站点品牌名
+  title: 中国科学院大学硕士生 · 互联网产品经理
+  tagline: 用产品思维连接人与技术，把复杂的想法做成好用的东西。
+  bio: "我是中国科学院大学的硕士生，本科就读于西安交通大学，研究方向为人工智能与创新风险。"
+  email: mrrunch@163.com
+  location: 中国
+  # 关于我 —— 在首页「关于」区块展示
+  background:
+    - icon: "🎓"
+      text: "硕士 · 中国科学院大学"
+      logo: images/logo-cas.png
+    - icon: "🏫"
+      text: "本科 · 西安交通大学"
+      logo: images/logo-xjtu.png
+    - icon: "💼"
+      text: "兼职 · 互联网产品经理"
+
+# 首页数据条（占位，可自由改成你自己的真实数据）
+stats:
+  - num: "UCAS"
+    label: 硕士
+  - num: "XJTU"
+    label: 本科
+  - num: "PM"
+    label: 工作
+
+# 社交链接（页脚 / 联系页）。留空 [] 则不显示。已按要求移除 GitHub 与掘金。
+social: []
+
+# 能力雷达图数据（首页「能力雷达」区块，value 取值 0~1）
+skills:
+  - label: 产品设计
+    value: 0.92
+  - label: 工程实现
+    value: 0.82
+  - label: 视觉设计
+    value: 0.70
+  - label: 沟通协作
+    value: 0.88
+  - label: 数据分析
+    value: 0.66
+
+# 顶部导航
+nav:
+  - label: Home
+    endpoint: home.index
+  - label: 项目·导览
+    endpoint: projects.index
+  - label: 项目·时间轴
+    endpoint: projects.timeline
+  - label: 足迹
+    endpoint: footprints.index
+  - label: 联系我
+    endpoint: contact.index

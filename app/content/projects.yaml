@@ -1,0 +1,138 @@
+# 项目列表 —— 在 /projects 与首页精选区展示
+projects:
+  - tag: 学术论文
+    title: "Tag-mediated effect on the dynamics of social influence"
+    desc: 研究社会分类「标签」如何改变意见在人群中的传播动力学，论文发表于国际期刊 PLOS ONE。
+    kind: article
+    venue: PLOS ONE
+    year: 2025
+    authors: Guanzhao Cheng et al.
+    link: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0338598
+    stack: [Computational Social Science, Opinion Dynamics]
+    timeline_order: 5
+    timeline_year: "2025"
+
+  - tag: 数据产品实习
+    title: 投放数据产品实习生
+    role: 携程集团 · 渠道产品部
+    desc: 负责投放数据产品，整合多平台投放数据、治理关键词渠道，让数据分析更高效。
+    kind: experience
+    brand: Ctrip
+    brand_key: ctrip
+    brand_logo: images/logo-ctrip.svg
+    period: 2024
+    timeline_order: 3
+    timeline_year: "2026"
+    highlights:
+      - 广告主资产与后转数据基建：整合抖快腾等平台数据，搭建跨平台创意维度数仓宽表，统一口径，业务效率提升 15%
+      - 关键词渠道数据治理：梳理搜索广告投放逻辑，制作关键词维度业务看板，解决核心业务痛点
+    link: https://www.ctrip.com
+    stack: [数仓建模, 需求文档, 数据看板, API 重构]
+
+  - tag: 产品实习
+    title: Keeta-履约策略产品实习生
+    role: keeta · Logistics Product
+    desc: 美团旗下国际外卖品牌 Keeta 的履约策略产品实习，聚焦配送体验与效率的优化。
+    kind: experience
+    brand: 美团
+    brand_key: meituan
+    brand_logo: images/logo_meituan.png
+    brand_text: false
+    status: 进行中
+    timeline_order: 2
+    timeline_year: "2026"
+    highlights:
+      - 以配送体验、配送效率为优化目标，分析骑手调度策略存在的问题
+      - 针对问题，形成产品或策略需求，跟进上线、回收效果
+      - 适配多个地区和国家的业务需求
+    link: https://www.keeta.com
+    stack: [履约策略, 需求管理, 数据分析, 跨国业务]
+
+  - tag: AI产品实习
+    title: AI产品实习生
+    role: ecMAX · 数据分析部
+    desc: 在极易科技参与数据与投放部门的 AI 提效产品建设，聚焦数投一体与 BI 看板场景。
+    kind: experience
+    brand: ecMAX
+    brand_key: ecmax
+    brand_logo: images/logo-ecmax.png
+    brand_text: false
+    timeline_order: 7
+    timeline_year: "2025"
+    highlights:
+      - 数投一体 AI 产品设计：调研业务需求，撰写全链路需求文档，搭建 AI 工作流与 Agent，提升部门协作效率
+      - BI 看板与 AI 数据库：对接宝洁、皇家等品牌需求，设计差异化 BI 看板，打通上下游业务
+    stack: [AI Agent, 数投一体, BI 看板, 需求文档]
+    file: files/ecmax-internship.pptx
+    read_label: 点击了解详情
+
+  - tag: Vibe Coding
+    title: 智能投放工作流 + AI Agent
+    venue: Coze 智能体
+    desc: 面向智能投放的 Coze 工作流与 AI Agent：定义端到端流程与 Agent 配置，打通投放策略生成链路。
+    kind: article
+    link: https://share.mubu.com/doc/7uYBreB0INu
+    read_label: 查看工作流
+    timeline_order: 6
+    timeline_year: "2025"
+    highlights:
+      - 定义 Agent 端到端流程，明确模型设定与任务拆解方法
+      - 完成 Coze 智能体角色、提示词与工具调用配置
+    stack: [Coze, AI Agent, 工作流编排, 智能投放]
+
+  - tag: Vibe Coding
+    title: 面试辅导大师 · AI Agent
+    venue: Coze 智能体
+    desc: 输入岗位 JD 与简历，自动生成含岗位画像、能力清单、JD 解析、高频 30 题与简历优化的精美网页。
+    kind: article
+    file: files/interview-coach.html
+    read_label: 查看该案例
+    timeline_order: 4
+    timeline_year: "2026"
+    highlights:
+      - 一键生成岗位画像、能力清单、JD 解析、高频 30 题与简历优化等 8 大模块
+      - 以腾讯云技术产品为例，结构化呈现岗位知识与面试要点
+    stack: [Coze, AI Agent, 智能体编排, 面试辅导]
+
+  - tag: 政府见习
+    title: 政府机关见习 · 社会实践
+    role: 陕西省人力资源与社会保障厅养老保险处
+    desc: 在省级人社部门养老保险处，参与文书档案与养老金核算等机关实务工作。
+    kind: experience
+    brand: 陕西省人社厅
+    brand_key: gov
+    brand_logo: images/logo-gov.png
+    brand_text: true
+    link: https://rst.shaanxi.gov.cn/
+    read_label: 访问官网
+    timeline_order: 8
+    timeline_year: "2024"
+    highlights:
+      - 养老保险处 2022-2024 年文件目录归档与信息传达
+      - 2024 年分档次退休人员养老金汇总核算、审查与表单合并
+    stack: [档案管理, 养老金核算, 政务实务]
+
+  - tag: 案例分析
+    title: 生命之源被污染无人问津？
+    role: 西安交通大学案例分析大赛
+    desc: 以西安市城区公共管网供水价格改革为研究对象，从公共规制与公共产品理论出发，探讨城市干旱与污水处理成本“倒挂”的复合难题。
+    kind: experience
+    brand: "Xi'an Jiaotong University"
+    brand_key: xjtu
+    brand_logo: images/logo-xjtu.png
+    brand_text: true
+    highlights:
+      - 聚焦西安水资源紧缺与污水处理成本“倒挂”双重困境
+      - 基于实地访谈与利益相关方追踪的价格改革全过程分析
+    file: files/xjtu-case.pdf
+    read_label: 点击了解详情
+    timeline_order: 9
+    timeline_year: "2023"
+    stack: [公共政策, 价格规制, 案例分析]
+
+  - kind: teaser
+    tag: 构思中
+    title: 未完待续……
+    desc: 更多项目正在构思中，下一章故事即将展开。
+    timeline_order: 1
+    timeline_year: "Keep Going"

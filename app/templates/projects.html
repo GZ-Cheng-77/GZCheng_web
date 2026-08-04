@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}项目 · {{ site.profile.name }}{% endblock %}
+
+{% block content %}
+<section class="section container" style="padding-top: 140px;">
+  <div class="projects-head reveal">
+    <div class="projects-head__text">
+      <p class="section__eyebrow">Portfolio</p>
+      <h2 class="section__title">我的项目</h2>
+      <p class="section__lead">以下是我主导的项目合集，或许每一次尝试都可以向优秀迈进。如果你对某个项目感兴趣，可点击卡片查看详情。</p>
+    </div>
+    <div class="projects-head__media" aria-hidden="true">
+      <img class="projects-head__photo" src="{{ url_for('static', filename='images/projects-head/title-portrait.jpg') }}" alt="">
+      <img class="projects-head__photo projects-head__photo--offset" src="{{ url_for('static', filename='images/projects-head/title-balloon.jpg') }}" alt="">
+    </div>
+  </div>
+
+  <div class="grid grid--3 projects-grid" style="margin-top: 44px;">
+    {% for p in projects %}
+      {% if p.kind == 'article' %}
+      {% set _url = url_for('static', filename=p.file) if p.file else p.link %}
+      <a href="{{ _url }}" target="_blank" rel="noopener" class="card card--article reveal">
+        <div class="card__top">
+          <span class="card__tag">{{ p.tag or "Publication" }}</span>
+          <span class="card__venue">{{ p.venue }}{% if p.year %} · {{ p.year }}{% endif %}</span>
+        </div>
+        <h3 class="card__title">“{{ p.title }}”</h3>
+        {% if p.authors %}<p class="card__authors">{{ p.authors }}</p>{% endif %}
+        <p class="card__desc">{{ p.desc }}</p>
+        {% if p.highlights %}
+        <ul class="card__list">
+          {% for hi in p.highlights %}<li>{{ hi }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        <div class="card__foot">
+          <span class="card__read">{{ p.read_label or "阅读全文" }} <span class="arrow">→</span></span>
+          {% if p.stack %}<div class="card__meta">{% for tech in p.stack %}<span class="chip">{{ tech }}</span>{% endfor %}</div>{% endif %}
+        </div>
+        <span class="card__shine"></span>
+      </a>
+      {% elif p.kind == 'experience' %}
+      {% set _url = url_for('static', filename=p.file) if p.file else (p.link or '') %}
+      {% if _url %}
+      <a href="{{ _url }}" target="_blank" rel="noopener" class="card card--exp reveal">
+      {% else %}
+      <div class="card card--exp reveal">
+      {% endif %}
+        <div class="card__brands">
+          <span class="brand brand--{{ p.brand_key or 'ctrip' }}">
+            {% if p.brand_logo %}<img src="{{ url_for('static', filename=p.brand_logo) }}" alt="{{ p.brand }}">{% endif %}{% if p.brand_text != false %}{{ p.brand }}{% endif %}
+          </span>
+          {% if p.status %}
+          <span class="card__status"><span class="card__status-dot"></span>{{ p.status }}</span>
+          {% endif %}
+        </div>
+        <h3 class="card__title">{{ p.title }}</h3>
+        <p class="card__role">{{ p.role }}</p>
+        <p class="card__desc">{{ p.desc }}</p>
+        {% if p.highlights %}
+        <ul class="card__list">
+          {% for hi in p.highlights %}<li>{{ hi }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if p.read_label or p.stack %}
+        <div class="card__foot">
+          {% if p.read_label %}<span class="card__read">{{ p.read_label }} <span class="arrow">→</span></span>{% endif %}
+          {% if p.stack %}
+          <div class="card__meta">
+            {% for tech in p.stack %}<span class="chip">{{ tech }}</span>{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+        <span class="card__shine"></span>
+      {% if _url %}</a>{% else %}</div>{% endif %}
+      {% elif p.kind == 'teaser' %}
+      <div class="card card--teaser reveal">
+        <div class="card__teaser-stage">
+          <span class="card__teaser-orbit"></span>
+          <span class="card__teaser-orbit card__teaser-orbit--2"></span>
+          <span class="card__teaser-star">✦</span>
+        </div>
+        <div class="card__teaser-dots"><i></i><i></i><i></i></div>
+        <h3 class="card__title">{{ p.title }}</h3>
+        <p class="card__desc">{{ p.desc }}</p>
+      </div>
+      {% else %}
+      <a href="{{ p.link or '#' }}" {% if p.link %}target="_blank" rel="noopener"{% endif %} class="card reveal">
+        <span class="card__tag">{{ p.tag or "Project" }}</span>
+        <h3 class="card__title">{{ p.title }}</h3>
+        <p class="card__desc">{{ p.desc }}</p>
+        {% if p.stack %}
+        <div class="card__meta">
+          {% for tech in p.stack %}<span class="chip">{{ tech }}</span>{% endfor %}
+        </div>
+        {% endif %}
+      </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="timeline__foot reveal" style="margin-top: 56px;">
+    <a class="timeline__back" href="{{ url_for('projects.timeline') }}">查看成长时间轴 →</a>
+  </div>
+
+  {% if not projects %}
+  <p style="margin-top: 40px; color: var(--text-dim);">还没有项目，去 <code>app/content/projects.yaml</code> 添加吧。</p>
+  {% endif %}
+</section>
+{% endblock %}

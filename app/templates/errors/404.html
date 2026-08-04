@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}页面未找到{% endblock %}
+
+{% block content %}
+<section class="section container" style="min-height: 70vh; display: grid; place-items: center; text-align: center;">
+  <div class="reveal">
+    <h1 class="hero__title" style="font-size: clamp(4rem, 16vw, 9rem);">
+      <span class="gradient-text">404</span>
+    </h1>
+    <p class="section__lead" style="margin: 10px auto 30px;">这个页面好像被风吹走了。</p>
+    <a href="/" class="btn btn--primary magnetic">回到首页 <span class="arrow">→</span></a>
+  </div>
+</section>
+{% endblock %}

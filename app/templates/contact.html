@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}联系 · {{ site.profile.name }}{% endblock %}
+
+{% block content %}
+<section class="section container" style="padding-top: 140px;">
+  <div class="projects-head reveal">
+    <div class="projects-head__text">
+      <p class="section__eyebrow">Get in touch</p>
+      <h2 class="section__title">联系我</h2>
+      <p class="section__lead">有有趣的想法或合作机会？随时给我留言，我会尽快回复。</p>
+    </div>
+    <div class="projects-head__media" aria-hidden="true">
+      <img class="projects-head__photo projects-head__photo--contact" src="{{ url_for('static', filename='images/contact-head/contact-portrait.jpg') }}" alt="程冠肇">
+    </div>
+  </div>
+
+  <div class="contact__grid" style="margin-top: 44px;">
+    <div class="contact__links reveal">
+      <a class="contact__link" href="mailto:{{ site.profile.email }}">
+        <strong>邮箱</strong><span>{{ site.profile.email }}</span>
+      </a>
+      {% for s in site.social %}
+      <a class="contact__link" href="{{ s.url }}" target="_blank" rel="noopener">
+        <strong>{{ s.label }}</strong><span>前往 ↗</span>
+      </a>
+      {% endfor %}
+      <div class="glass" style="padding: 20px; margin-top: 6px; color: var(--text-dim); font-size: 0.92rem;">
+        提示：留言会调用你的邮件客户端，直接发到 {{ site.profile.email }}，无需后端服务器。
+      </div>
+    </div>
+
+    <form class="form reveal" id="contactForm" onsubmit="return sendMessage(event)">
+      <input type="text" id="cm-name" placeholder="你的名字" aria-label="名字" required />
+      <input type="email" id="cm-email" placeholder="你的邮箱" aria-label="邮箱" required />
+      <textarea id="cm-msg" placeholder="想聊点什么？" aria-label="留言" required></textarea>
+      <button type="submit" class="btn btn--primary magnetic">发送留言 <span class="arrow">→</span></button>
+      <p class="form__note">点击发送会调用你的邮件客户端，直接发到 {{ site.profile.email }}。</p>
+    </form>
+    <script>
+      function sendMessage(e) {
+        e.preventDefault();
+        var name = document.getElementById('cm-name').value.trim();
+        var email = document.getElementById('cm-email').value.trim();
+        var msg = document.getElementById('cm-msg').value.trim();
+        if (!name || !email || !msg) { alert('请填写名字、邮箱和留言～'); return false; }
+        var subject = encodeURIComponent('来自主页的留言 · ' + name);
+        var body = encodeURIComponent('姓名：' + name + '\n邮箱：' + email + '\n\n' + msg);
+        window.location.href = 'mailto:{{ site.profile.email }}?subject=' + subject + '&body=' + body;
+        return false;
+      }
+    </script>
+  </div>
+</section>
+{% endblock %}

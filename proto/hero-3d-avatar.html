@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D Q版形象 · 原型审核（基于现有2D形象）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 50% 36%, #2a2350 0%, #14132a 46%, #07070c 100%);
+    color: #f4f4fb;
+  }
+  #scene { position: fixed; inset: 0; display: block; touch-action: none; cursor: grab; }
+  #scene:active { cursor: grabbing; }
+  .tag {
+    position: fixed; left: 24px; top: 22px;
+    font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: #18d6e0; font-weight: 600; user-select: none;
+  }
+  .hint {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+    font-size: 0.85rem; letter-spacing: 0.04em; color: rgba(244,244,251,0.62);
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    padding: 8px 16px; border-radius: 999px; backdrop-filter: blur(8px);
+    user-select: none; pointer-events: none; white-space: nowrap;
+  }
+  .fallback {
+    position: fixed; inset: 0; display: none; place-items: center; text-align: center;
+    padding: 24px; color: rgba(244,244,251,0.7); font-size: 0.95rem; line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+  <div class="tag">3D Avatar Prototype · Based on avatar-q.png</div>
+  <canvas id="scene"></canvas>
+  <div class="hint">🖱️ 移动鼠标互动 · 拖动旋转 · 点击弹跳</div>
+  <div class="fallback" id="fallback">⚠️ 无法加载 3D 引擎（需要联网获取 Three.js CDN）。<br>请在联网环境下打开此原型进行审核。</div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+  import * as THREE from 'three';
+  import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(0, 0.25, 7.2);
+
+  // ---- Lights ----
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const key = new THREE.DirectionalLight(0xfff5ec, 1.05);
+  key.position.set(3.2, 5, 4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 1; key.shadow.camera.far = 20; key.shadow.bias = -0.0005;
+  scene.add(key);
+  const rimCyan = new THREE.PointLight(0x18d6e0, 0.65, 30);
+  rimCyan.position.set(-3.5, 1.5, -2);
+  scene.add(rimCyan);
+  const rimPurple = new THREE.PointLight(0x7c5cff, 0.55, 30);
+  rimPurple.position.set(3.5, -0.5, -3);
+  scene.add(rimPurple);
+  const fill = new THREE.DirectionalLight(0xcfd6ff, 0.35);
+  fill.position.set(-2, 0, 3);
+  scene.add(fill);
+
+  // ---- Ground shadow ----
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(12, 12),
+    new THREE.ShadowMaterial({ opacity: 0.25 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -2.55;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---- Materials ----
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5cbb8, roughness: 0.55, metalness: 0.0 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.65, metalness: 0.0 });
+  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.0 });
+  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.2, metalness: 0.05 });
+  const browMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.7 });
+  const mouthMat = new THREE.MeshStandardMaterial({ color: 0xd66a6a, roughness: 0.5 });
+  const innerShirtMat = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.75 });
+  const jacketMat = new THREE.MeshStandardMaterial({ color: 0x5c5c5c, roughness: 0.7 });
+  const zipperMat = new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.4, metalness: 0.5 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4, metalness: 0.2 });
+  const lensMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.05,
+    metalness: 0.1, transmission: 0.2, thickness: 0.05
+  });
+
+  // ---- Character root ----
+  const avatar = new THREE.Group();
+  scene.add(avatar);
+  avatar.position.y = 0.35;
+  const baseY = avatar.position.y;
+
+  // Head group (rotates slightly with mouse)
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 0.38;
+  avatar.add(headGroup);
+
+  // Face
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), skinMat);
+  head.scale.set(1.0, 1.04, 0.96);
+  head.castShadow = true;
+  headGroup.add(head);
+
+  // Ears
+  function addEar(x) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 24), skinMat);
+    ear.position.set(x, -0.02, -0.05);
+    ear.scale.set(0.7, 1.0, 0.6);
+    ear.rotation.z = x > 0 ? -0.18 : 0.18;
+    ear.castShadow = true;
+    headGroup.add(ear);
+  }
+  addEar(-0.92); addEar(0.92);
+
+  // Hair: back cap + crown + parted bangs (3/7 split)
+  const hairGroup = new THREE.Group();
+  headGroup.add(hairGroup);
+
+  // Back hair cap
+  const hairBack = new THREE.Mesh(
+    new THREE.SphereGeometry(1.02, 48, 48, 0, Math.PI * 2, 0, Math.PI * 0.50),
+    hairMat
+  );
+  hairBack.rotation.x = -0.05;
+  hairBack.castShadow = true;
+  hairGroup.add(hairBack);
+
+  // Top crown volume
+  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(1.0, 40, 40), hairMat);
+  hairTop.scale.set(1.04, 0.55, 1.02);
+  hairTop.position.set(0, 0.68, 0.08);
+  hairTop.castShadow = true;
+  hairGroup.add(hairTop);
+
+  // Left sideburn / temple
+  const sideL = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), hairMat);
+  sideL.scale.set(0.6, 1.3, 0.8);
+  sideL.position.set(-0.82, 0.12, 0.18);
+  hairGroup.add(sideL);
+
+  // Right sideburn / temple
+  const sideR = new THREE.Mesh(new THREE.SphereGeometry(0.30, 24, 24), hairMat);
+  sideR.scale.set(0.6, 1.2, 0.8);
+  sideR.position.set(0.82, 0.10, 0.18);
+  hairGroup.add(sideR);
+
+  // Bangs: 3/7 split. Viewer-left (shorter), viewer-right (longer sweeping down)
+  function addBang(x, y, z, sx, sy, sz, rotZ, rotX) {
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.55, 8, 16), hairMat);
+    b.position.set(x, y, z);
+    b.scale.set(sx, sy, sz);
+    b.rotation.z = rotZ;
+    b.rotation.x = rotX;
+    b.castShadow = true;
+    hairGroup.add(b);
+  }
+  // Shorter left bangs
+  addBang(-0.28, 0.62, 0.82, 1.0, 0.85, 1.0, -0.55, -0.35);
+  addBang(-0.52, 0.54, 0.76, 0.9, 0.75, 0.9, -0.35, -0.30);
+  // Longer right bangs sweeping across forehead
+  addBang(0.22, 0.52, 0.86, 1.1, 1.05, 1.0, 0.25, -0.45);
+  addBang(0.50, 0.42, 0.80, 1.0, 0.95, 0.95, 0.45, -0.40);
+  addBang(0.72, 0.28, 0.68, 0.85, 0.8, 0.85, 0.70, -0.35);
+
+  // Forehead subtle top strands
+  const topStrand = new THREE.Mesh(new THREE.CapsuleGeometry(0.10, 0.45, 8, 16), hairMat);
+  topStrand.position.set(0.05, 0.78, 0.55);
+  topStrand.rotation.x = -0.6;
+  topStrand.rotation.z = 0.15;
+  hairGroup.add(topStrand);
+
+  // Eyebrows
+  function addBrow(x) {
+    const brow = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.06, 0.04, 2, 0.02), browMat);
+    brow.position.set(x, 0.26, 0.88);
+    brow.rotation.z = x < 0 ? 0.08 : -0.08;
+    headGroup.add(brow);
+  }
+  addBrow(-0.32); addBrow(0.32);
+
+  // Eyes (whites + pupils + highlights)
+  const pupils = [];
+  function makeEye(x) {
+    const eye = new THREE.Group();
+    eye.position.set(x, 0.02, 0.0);
+
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.19, 32, 32), eyeWhiteMat);
+    white.position.z = 0.82;
+    white.scale.set(1, 1.08, 0.65);
+    eye.add(white);
+
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.102, 24, 24), pupilMat);
+    pupil.position.set(0, 0, 0.92);
+    eye.add(pupil);
+
+    const highlight = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 16), eyeWhiteMat);
+    highlight.position.set(0.04, 0.05, 1.00);
+    eye.add(highlight);
+
+    pupils.push(pupil);
+    headGroup.add(eye);
+  }
+  makeEye(-0.32); makeEye(0.32);
+
+  // Glasses (bold black square frames, like avatar-q-withglasses.png)
+  function makeLens(x) {
+    const g = new THREE.Group();
+    g.position.set(x, 0.02, 0.92);
+    // Frame top/bottom/left/right
+    const w = 0.30, h = 0.22, t = 0.035, d = 0.04;
+    const top = new THREE.Mesh(new RoundedBoxGeometry(w, t, d, 2, 0.01), frameMat);
+    top.position.y = h / 2; g.add(top);
+    const bottom = new THREE.Mesh(new RoundedBoxGeometry(w, t, d, 2, 0.01), frameMat);
+    bottom.position.y = -h / 2; g.add(bottom);
+    const left = new THREE.Mesh(new RoundedBoxGeometry(t, h, d, 2, 0.01), frameMat);
+    left.position.x = -w / 2; g.add(left);
+    const right = new THREE.Mesh(new RoundedBoxGeometry(t, h, d, 2, 0.01), frameMat);
+    right.position.x = w / 2; g.add(right);
+    // Lens
+    const lens = new THREE.Mesh(new THREE.PlaneGeometry(w - t * 1.5, h - t * 1.5), lensMat);
+    lens.position.z = -0.005;
+    g.add(lens);
+    headGroup.add(g);
+  }
+  makeLens(-0.33); makeLens(0.33);
+
+  // Bridge
+  const bridge = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.045, 0.04, 2, 0.01), frameMat);
+  bridge.position.set(0, 0.02, 0.94);
+  headGroup.add(bridge);
+
+  // Temple arms
+  function temple(x) {
+    const arm = new THREE.Mesh(new RoundedBoxGeometry(0.04, 0.05, 0.55, 2, 0.01), frameMat);
+    arm.position.set(x, 0.04, -0.15);
+    headGroup.add(arm);
+  }
+  temple(-0.63); temple(0.63);
+
+  // Nose
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.08, 20, 20), skinMat);
+  nose.position.set(0, -0.10, 0.97);
+  nose.scale.set(1, 0.8, 0.7);
+  headGroup.add(nose);
+
+  // Mouth (gentle smile)
+  const mouth = new THREE.Mesh(
+    new THREE.TorusGeometry(0.18, 0.032, 12, 32, Math.PI),
+    mouthMat
+  );
+  mouth.position.set(0, -0.32, 0.90);
+  mouth.rotation.z = Math.PI;
+  headGroup.add(mouth);
+
+  // Blush (subtle cheeks)
+  function blush(x) {
+    const b = new THREE.Mesh(new THREE.CircleGeometry(0.10, 24), new THREE.MeshBasicMaterial({ color: 0xffa8a8, transparent: true, opacity: 0.18 }));
+    b.position.set(x, -0.16, 0.86);
+    b.rotation.y = x > 0 ? 0.35 : -0.35;
+    headGroup.add(b);
+  }
+  blush(-0.55); blush(0.55);
+
+  // Neck
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.24, 0.35, 24), skinMat);
+  neck.position.y = -0.95;
+  neck.castShadow = true;
+  avatar.add(neck);
+
+  // Body group
+  const bodyGroup = new THREE.Group();
+  bodyGroup.position.y = -1.45;
+  avatar.add(bodyGroup);
+
+  // Inner black shirt
+  const innerShirt = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.78, 12, 24), innerShirtMat);
+  innerShirt.position.y = 0.05;
+  innerShirt.castShadow = true;
+  bodyGroup.add(innerShirt);
+
+  // Jacket torso
+  const jacket = new THREE.Mesh(new RoundedBoxGeometry(1.22, 0.92, 0.72, 4, 0.14), jacketMat);
+  jacket.position.y = 0.08;
+  jacket.castShadow = true;
+  bodyGroup.add(jacket);
+
+  // Jacket collar / lapels
+  function lapel(x) {
+    const l = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.50, 0.08, 3, 0.04), jacketMat);
+    l.position.set(x, 0.32, 0.40);
+    l.rotation.z = x < 0 ? 0.25 : -0.25;
+    l.rotation.x = -0.12;
+    l.castShadow = true;
+    bodyGroup.add(l);
+  }
+  lapel(-0.28); lapel(0.28);
+
+  // Zipper line
+  const zipper = new THREE.Mesh(new RoundedBoxGeometry(0.04, 0.78, 0.05, 2, 0.01), zipperMat);
+  zipper.position.set(0, 0.08, 0.38);
+  bodyGroup.add(zipper);
+
+  // Zipper teeth
+  for (let i = 0; i < 9; i++) {
+    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.04), zipperMat);
+    tooth.position.set(0, -0.22 + i * 0.07, 0.41);
+    bodyGroup.add(tooth);
+  }
+
+  // Sleeves
+  function sleeve(x) {
+    const s = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.62, 10, 20), jacketMat);
+    s.position.set(x * 0.72, 0.0, 0);
+    s.rotation.z = x < 0 ? 0.35 : -0.35;
+    s.castShadow = true;
+    bodyGroup.add(s);
+    // Cuff
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.045, 12, 24), jacketMat);
+    cuff.position.set(x * 0.93, -0.28, 0);
+    cuff.rotation.x = Math.PI / 2;
+    cuff.rotation.y = x < 0 ? -0.35 : 0.35;
+    bodyGroup.add(cuff);
+  }
+  sleeve(-1); sleeve(1);
+
+  // ---- Interaction ----
+  const mouse = new THREE.Vector2(0, 0);
+  const target = new THREE.Vector2(0, 0);
+  let dragging = false, lastX = 0, spinVel = 0, spin = 0, moved = false;
+  let clickTime = -10;
+
+  window.addEventListener('pointermove', (e) => {
+    target.set(
+      (e.clientX / window.innerWidth) * 2 - 1,
+      (e.clientY / window.innerHeight) * 2 - 1
+    );
+    if (dragging) {
+      spinVel += (e.clientX - lastX) * 0.006;
+      lastX = e.clientX;
+      moved = true;
+    }
+  });
+  window.addEventListener('pointerdown', (e) => {
+    dragging = true; lastX = e.clientX; moved = false;
+  });
+  window.addEventListener('pointerup', () => {
+    dragging = false;
+    if (!moved) clickTime = clock.getElapsedTime();
+  });
+
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const clock = new THREE.Clock();
+  function animate() {
+    const t = clock.getElapsedTime();
+
+    mouse.lerp(target, 0.08);
+    spin += spinVel;
+    if (!dragging) spinVel *= 0.92;
+
+    // Whole avatar rotates with drag + subtle mouse follow
+    avatar.rotation.y = spin + mouse.x * 0.35;
+    avatar.rotation.x = -mouse.y * 0.18;
+
+    // Head looks slightly toward cursor (child of avatar, local rotation)
+    headGroup.rotation.y = mouse.x * 0.35;
+    headGroup.rotation.x = -mouse.y * 0.25;
+
+    // Pupils track cursor within eyes
+    for (const p of pupils) {
+      p.position.x = mouse.x * 0.045;
+      p.position.y = mouse.y * 0.035;
+    }
+
+    // Idle breathing + bounce on click
+    avatar.position.y = baseY + Math.sin(t * 1.4) * 0.05;
+    const breathe = 1 + Math.sin(t * 1.4) * 0.008;
+    let bounce = 0;
+    const dt = t - clickTime;
+    if (dt >= 0 && dt < 0.45) bounce = Math.sin((dt / 0.45) * Math.PI) * 0.12;
+    const s = breathe + bounce;
+    avatar.scale.set(s, s, s);
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+  </script>
+
+  <script>
+    window.addEventListener('error', (e) => {
+      if (e.message && /import|module|three/i.test(e.message)) {
+        document.getElementById('fallback').style.display = 'grid';
+      }
+    }, true);
+  </script>
+</body>
+</html>

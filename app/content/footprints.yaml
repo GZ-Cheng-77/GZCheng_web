@@ -1,0 +1,138 @@
+# 「足迹」页数据 —— 直接在这里增减到访城市，不用碰代码
+# province 必须与地图 GeoJSON 中的省名完全一致（含"省/市/自治区"后缀）
+title: 足迹
+eyebrow: Footprints
+lead: >-
+  地图上一盏盏亮起的光点，是这些年来走过的山川与城。把鼠标移到省份或城市上，
+  看看那些被点亮的地方，以及每段路途留下的注脚。
+cities:
+  - name: 青岛
+    province: 山东省
+    lng: 120.38
+    lat: 36.07
+    tag: 红瓦绿树 · 碧海蓝天
+  - name: 烟台
+    province: 山东省
+    lng: 121.39
+    lat: 37.54
+    tag: 葡萄酒城 · 绵长海岸
+  - name: 威海
+    province: 山东省
+    lng: 122.12
+    lat: 37.51
+    tag: 宜居海滨 · 干净小城
+  - name: 大连
+    province: 辽宁省
+    lng: 121.62
+    lat: 38.92
+    tag: 浪漫海滨 · 有轨电车
+  - name: 石家庄
+    province: 河北省
+    lng: 114.51
+    lat: 38.04
+    tag: 燕赵故地 · 火车拉来的城
+  - name: 保定
+    province: 河北省
+    lng: 115.46
+    lat: 38.87
+    tag: 直隶古府 · 保定
+  - name: 太原
+    province: 山西省
+    lng: 112.55
+    lat: 37.87
+    tag: 龙城晋阳 · 晋商故里
+  - name: 无锡
+    province: 江苏省
+    lng: 120.31
+    lat: 31.49
+    tag: 太湖明珠 · 江南水乡
+  - name: 苏州
+    province: 江苏省
+    lng: 120.62
+    lat: 31.30
+    tag: 园林之城 · 江南
+  - name: 杭州
+    province: 浙江省
+    lng: 120.15
+    lat: 30.27
+    tag: 西湖人间 · 天堂
+  - name: 厦门
+    province: 福建省
+    lng: 118.09
+    lat: 24.48
+    tag: 海上花园 · 鼓浪屿
+  - name: 郑州
+    province: 河南省
+    lng: 113.62
+    lat: 34.75
+    tag: 中原枢纽 · 商都
+  - name: 洛阳
+    province: 河南省
+    lng: 112.45
+    lat: 34.62
+    tag: 九朝古都 · 牡丹
+  - name: 长沙
+    province: 湖南省
+    lng: 112.94
+    lat: 28.23
+    tag: 星城麓山 · 湘江
+  - name: 张家界
+    province: 湖南省
+    lng: 110.48
+    lat: 29.12
+    tag: 奇峰三千 · 森林公园
+  - name: 成都
+    province: 四川省
+    lng: 104.07
+    lat: 30.57
+    tag: 天府之国 · 熊猫
+  - name: 阿坝藏族羌族自治州
+    province: 四川省
+    lng: 102.22
+    lat: 31.90
+    tag: 九寨黄龙 · 高原藏地
+  - name: 昆明
+    province: 云南省
+    lng: 102.83
+    lat: 24.88
+    tag: 春城无处 · 不飞花
+  - name: 大理白族自治州
+    province: 云南省
+    lng: 100.27
+    lat: 25.61
+    tag: 风花雪月 · 苍山洱海
+  - name: 西安
+    province: 陕西省
+    lng: 108.94
+    lat: 34.34
+    tag: 十三朝古都 · 兵马俑
+  - name: 宝鸡
+    province: 陕西省
+    lng: 107.24
+    lat: 34.36
+    tag: 炎帝故里 · 青铜器乡
+  - name: 咸阳
+    province: 陕西省
+    lng: 108.71
+    lat: 34.33
+    tag: 秦都咸阳 · 汉唐陵寝
+  - name: 渭南
+    province: 陕西省
+    lng: 109.50
+    lat: 34.50
+    tag: 华山脚下 · 关中东门
+  - name: 上海
+    province: 上海市
+    lng: 121.47
+    lat: 31.23
+    tag: 魔都外滩 · 浦江两岸
+  - name: 北京
+    province: 北京市
+    lng: 116.40
+    lat: 39.90
+    tag: 首都 · 故宫长城
+  - name: 天津
+    province: 天津市
+    lng: 117.20
+    lat: 39.13
+    tag: 津门故里 · 海河之畔
