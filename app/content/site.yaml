@@ -3,7 +3,7 @@
 # 自定义域名（用于 GitHub Pages / 静态托管绑定自己的域名）。
 # 例如：custom_domain: chengguanzhao.com  或  custom_domain: www.chengguanzhao.com
 # 留空 "" 则不绑定，使用平台默认域名。配置后运行 python freeze.py 会自动生成 build/CNAME。
-custom_domain: chengguanzhao.com
+custom_domain: chengguanzhao.top
 
 profile:
   name: 程冠肇
