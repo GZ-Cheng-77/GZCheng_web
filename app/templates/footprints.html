@@ -2,6 +2,12 @@
 
 {% block title %}足迹 · {{ site.profile.name }}{% endblock %}
 
+{% block head %}
+  {# 提前拉取地图依赖，缩短首屏等待 #}
+  <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js" crossorigin />
+  <link rel="preload" as="fetch" href="{{ url_for('static', filename='data/china-geo.json') }}" />
+{% endblock %}
+
 {% block body_class %}footprint-view{% endblock %}
 
 {% block content %}
@@ -37,8 +43,8 @@
     {% for row in marquee_rows %}
     <div class="marquee__row marquee__row--{{ loop.index }}">
       <div class="marquee__track">
-        {% for img in row %}<div class="marquee__item"><img src="{{ url_for('static', filename='images/marquee/' ~ img) }}" alt="足迹相册照片"></div>{% endfor %}
-        {% for img in row %}<div class="marquee__item"><img src="{{ url_for('static', filename='images/marquee/' ~ img) }}" alt="足迹相册照片"></div>{% endfor %}
+        {% for img in row %}<div class="marquee__item"><img src="{{ url_for('static', filename='images/marquee/' ~ img) }}" alt="足迹相册照片" loading="lazy" decoding="async"></div>{% endfor %}
+        {% for img in row %}<div class="marquee__item"><img src="{{ url_for('static', filename='images/marquee/' ~ img) }}" alt="足迹相册照片" loading="lazy" decoding="async"></div>{% endfor %}
       </div>
     </div>
     {% endfor %}
@@ -47,7 +53,7 @@
   <div class="footprint__tip" id="footprintTip" role="status" aria-live="polite"></div>
 
   <script id="footprintData" type="application/json">{{ footprints | tojson }}</script>
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-  <script src="{{ url_for('static', filename='js/footprints.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/footprints.js') }}" defer></script>
 </section>
 {% endblock %}
